@@ -58,3 +58,14 @@ The brief predicts 2,000 s. The run took 2,156.7 s. The first three rows are cal
 | Everything else: checks, commits, HTTP and timer overhead | 89.9 |
 
 "Everything else" is about 9 ms per payment. It has not been broken down further.
+
+## `raw-threads`, 25 December 2026
+
+One run, same file and machine as the baseline, 200 ms latency. The provider limit was 250, and the client had 200 permits, more than the 50 workers could use. The database pool had its default 10 connections.
+
+| Engine | Workers | Time | Payments per second | Succeeded | Failed | 429s | Reconciled |
+|---|---|---|---|---|---|---|---|
+| `sequential` | 1 | 2,156.7 s | 4.6 | 9,668 | 332 | not checked | Yes |
+| `raw-threads` | 50 | 44.9 s | 222.6 | 9,668 | 332 | 0 | Yes |
+
+That is 48.0 times faster with 50 times the workers. Both engines gave the same counts for every status and failure reason, and the provider's paid total was again 2,396,974.76.

@@ -16,11 +16,14 @@ payrun:
   queue-capacity: 100
   feeder-page-size: 500
   max-payment-amount: 5000.00
+  raw-threads:
+    workers: 50
   provider:
     base-url: http://localhost:8081
     connect-timeout: 1s
     read-timeout: 2s
     max-connections: 1000
+    max-in-flight: 200
     max-attempts: 3
     retry-delay: 200ms
 

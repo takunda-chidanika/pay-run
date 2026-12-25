@@ -7,6 +7,7 @@ import com.payrun.api.ledger.FloatLedger;
 import com.payrun.api.ledger.Payment;
 import com.payrun.api.provider.ProviderClient;
 import com.payrun.api.provider.ProviderResult;
+import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
@@ -31,8 +32,23 @@ public class PaymentProcessor {
     }
 
     /**
-     * @throws InterruptedException if interrupted between attempts. The payment stays SENT or
-     *                              UNKNOWN with its money reserved, which is true and recoverable.
+     * One worker's whole job: process payments until the batch has no more to give.
+     *
+     * @return how many payments this worker handled
+     */
+    public long drain(PaymentBatch batch) throws InterruptedException {
+        long handled = 0;
+        Optional<Payment> payment;
+        while ((payment = batch.next()).isPresent()) {
+            process(payment.get());
+            handled++;
+        }
+        return handled;
+    }
+
+    /**
+     * @throws InterruptedException if interrupted while waiting for a permit or a retry. The
+     *                              payment keeps its last saved status and its reserved money.
      */
     public void process(Payment payment) throws InterruptedException {
         CheckResult check = checks.check(payment);
@@ -53,8 +69,13 @@ public class PaymentProcessor {
             if (attempt > 1) {
                 Thread.sleep(config.retryDelay());
             }
-            ledger.markSent(payment);
-            switch (provider.send(payment)) {
+            ProviderResult result;
+            // Held only for the call, never while waiting to retry.
+            try (var _ = provider.acquirePermit()) {
+                ledger.markSent(payment);
+                result = provider.send(payment);
+            }
+            switch (result) {
                 case ProviderResult.Paid _ -> {
                     ledger.settleSucceeded(payment);
                     return;

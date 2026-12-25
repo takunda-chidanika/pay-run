@@ -10,13 +10,18 @@ public record PayRunProperties(
         int queueCapacity,
         int feederPageSize,
         BigDecimal maxPaymentAmount,
+        RawThreads rawThreads,
         Provider provider) {
+
+    public record RawThreads(int workers) {
+    }
 
     public record Provider(
             String baseUrl,
             Duration connectTimeout,
             Duration readTimeout,
             int maxConnections,
+            int maxInFlight,
             int maxAttempts,
             Duration retryDelay) {
     }

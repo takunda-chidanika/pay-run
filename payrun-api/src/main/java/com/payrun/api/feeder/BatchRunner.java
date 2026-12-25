@@ -77,6 +77,9 @@ public class BatchRunner {
                 log.warn("Batch {} stopped by shutdown after {} payments", batch.id(), result.handled());
                 return;
             }
+            if (batch.failure() != null) {
+                throw new IllegalStateException("A worker or the feeder failed", batch.failure());
+            }
             batches.finish(batch.id(), batch.isCancelled() ? BatchStatus.CANCELLED : BatchStatus.COMPLETED);
             log.info("Batch {} finished on {}: {} payments handled", batch.id(), engine.name(), result.handled());
         } catch (RuntimeException e) {

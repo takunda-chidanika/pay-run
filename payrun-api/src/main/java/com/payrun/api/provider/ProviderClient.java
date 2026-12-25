@@ -3,6 +3,7 @@ package com.payrun.api.provider;
 import com.payrun.api.PayRunProperties;
 import com.payrun.api.ledger.Payment;
 import java.math.BigDecimal;
+import java.util.concurrent.Semaphore;
 import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
@@ -29,11 +30,20 @@ public class ProviderClient implements DisposableBean {
     private record PaymentRequest(String recipient, BigDecimal amount) {
     }
 
+    /** One slot at the provider. Closing it gives the slot back. */
+    public interface Permit extends AutoCloseable {
+
+        @Override
+        void close();
+    }
+
+    private final Semaphore permits;
     private final CloseableHttpClient http;
     private final RestClient rest;
 
     public ProviderClient(PayRunProperties properties) {
         PayRunProperties.Provider config = properties.provider();
+        this.permits = new Semaphore(config.maxInFlight());
         // The default of 5 connections per host would silently cap every engine at 5 calls in flight.
         var connections = PoolingHttpClientConnectionManagerBuilder.create()
                 .setMaxConnTotal(config.maxConnections())
@@ -52,6 +62,16 @@ public class ProviderClient implements DisposableBean {
         this.rest = RestClient.builder().baseUrl(config.baseUrl()).requestFactory(factory).build();
     }
 
+    /**
+     * Waits until the provider has room. This is separate from {@link #send} because SENT
+     * must be saved between the two: a payment still waiting here has not been sent.
+     */
+    public Permit acquirePermit() throws InterruptedException {
+        permits.acquire();
+        return permits::release;
+    }
+
+    /** Call only while holding a permit. */
     public ProviderResult send(Payment payment) {
         try {
             return rest.post()

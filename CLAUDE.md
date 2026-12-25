@@ -12,11 +12,15 @@ A Spring Boot learning project: a bulk payment engine used to study threads, con
 
 Phase 1 (foundation) is built: both apps, Docker Compose, schema, CSV generator, `sequential` engine, cancel and reconciliation. Run steps and the measured baseline are in `RESULTS.md`.
 
-Left for later on purpose: provider `Semaphore` and parallel checks (phase 2, Labs 5 and 6), SSE, `/api/jvm`, Prometheus and Grafana (phase 3), resume after a restart (phase 5, Lab 14).
+Left for later on purpose: SSE, `/api/jvm`, Prometheus and Grafana (phase 3), resume after a restart (phase 5, Lab 14).
 
 `03-components-api` and `04-one-payment` need redrawing from `model.json`.
 
-Next: plan phase 2 and wait for approval. Update this section after each phase.
+Phase 2 is approved and in four parts: 2a `raw-threads` and Labs 1 to 3, 2b `fixed-pool` and Labs 4 and 7, 2c `completable-future` and Lab 6, 2d `virtual` and Lab 5. Stop after each part.
+
+Now in 2a: the engine is done. Lab 1's broken version is ready and waits for my prediction, then my fixes in `labs/race`. Do not write them for me. Labs 2 and 3 and the JMH module come after that.
+
+Update this section after each phase.
 
 ## How to work with me
 

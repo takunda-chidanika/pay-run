@@ -16,6 +16,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -35,8 +36,13 @@ public class FakeProvider implements AutoCloseable {
     private final Map<String, BigDecimal> paidByKey = new ConcurrentHashMap<>();
     private final CountDownLatch closed = new CountDownLatch(1);
 
-    public final CountDownLatch gatedCallArrived = new CountDownLatch(1);
-    public final CountDownLatch release = new CountDownLatch(1);
+    private final Map<String, Gate> gates = new ConcurrentHashMap<>();
+    private final AtomicInteger inFlight = new AtomicInteger();
+    private final AtomicInteger maxInFlight = new AtomicInteger();
+
+    /** Holds calls at the provider until a test releases them. */
+    public record Gate(CountDownLatch arrived, CountDownLatch released) {
+    }
 
     public FakeProvider() {
         try {
@@ -57,6 +63,20 @@ public class FakeProvider implements AutoCloseable {
         scripts.put(recipient, new ArrayDeque<>(Arrays.asList(replies)));
     }
 
+    /** Every call for these recipients waits. "arrived" opens once the given number are waiting. */
+    public Gate gate(int arrivals, List<String> recipients) {
+        var gate = new Gate(new CountDownLatch(arrivals), new CountDownLatch(1));
+        recipients.forEach(recipient -> {
+            gates.put(recipient, gate);
+            script(recipient, Reply.PAY_WHEN_RELEASED);
+        });
+        return gate;
+    }
+
+    public int maxInFlight() {
+        return maxInFlight.get();
+    }
+
     public List<String> keysFor(String recipient) {
         return keysByRecipient.getOrDefault(recipient, List.of());
     }
@@ -66,6 +86,15 @@ public class FakeProvider implements AutoCloseable {
     }
 
     private void handle(HttpExchange exchange) throws IOException {
+        maxInFlight.accumulateAndGet(inFlight.incrementAndGet(), Math::max);
+        try {
+            answer(exchange);
+        } finally {
+            inFlight.decrementAndGet();
+        }
+    }
+
+    private void answer(HttpExchange exchange) throws IOException {
         String key = exchange.getRequestHeaders().getFirst("Idempotency-Key");
         String body = new String(exchange.getRequestBody().readAllBytes());
         Matcher fields = BODY.matcher(body);
@@ -94,8 +123,9 @@ public class FakeProvider implements AutoCloseable {
                 }
                 case HANG -> closed.await();
                 case PAY_WHEN_RELEASED -> {
-                    gatedCallArrived.countDown();
-                    release.await();
+                    Gate gate = gates.get(recipient);
+                    gate.arrived().countDown();
+                    gate.released().await();
                     paidByKey.putIfAbsent(key, amount);
                     respond(exchange, 200);
                 }
@@ -113,7 +143,7 @@ public class FakeProvider implements AutoCloseable {
     @Override
     public void close() {
         closed.countDown();
-        release.countDown();
+        gates.values().forEach(gate -> gate.released().countDown());
         server.stop(0);
         executor.shutdownNow();
     }

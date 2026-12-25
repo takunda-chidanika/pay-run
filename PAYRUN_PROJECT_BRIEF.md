@@ -48,7 +48,8 @@ CSV upload -> CSV Intake -> save every row as PENDING -> return 202
                                       |
                        Payment Engine (chosen threading model)
                                       |
-      checks -> reserve float (commit) -> mark SENT (commit) -> provider call -> settle (commit)
+      checks -> reserve float (commit) -> wait for a provider permit
+              -> mark SENT (commit) -> provider call -> settle (commit)
                                       |
                         live progress (SSE) + metrics
 ```
@@ -146,7 +147,7 @@ Next, block inside `synchronized` on Java 21 and again on Java 25. Compare `jdk.
 *Lesson: virtual threads make waiting cheap. They do not make CPUs, databases or providers faster. JDK 24 removed most `synchronized` pinning.*
 
 **Lab 6: Parallel checks**
-Each payment needs a recipient check, a limit check and a duplicate check. Run them together with `CompletableFuture`, adding timeouts and error handling.
+Each payment needs a recipient check, a limit check and a duplicate check. Run them together with `CompletableFuture`, adding timeouts and error handling. The lab uses simulated slow checks. The main path runs its checks one after another, because two of the three are tiny in-memory comparisons.
 *Lesson: always pass your own executor. Do not block the common pool.*
 
 **Lab 7: CPU-bound work**

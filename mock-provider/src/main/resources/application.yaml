@@ -15,5 +15,7 @@ provider:
   failure-rate: 0.02
   timeout-rate: 0.005
   timeout-delay: 5s
-  max-concurrent: 200
+  # Above the client's 200 permits: a call that timed out for the client still holds
+  # its slot here until timeout-delay has passed.
+  max-concurrent: 250
   seed: 42

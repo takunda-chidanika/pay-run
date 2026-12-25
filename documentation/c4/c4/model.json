@@ -57,8 +57,8 @@
       {
        "id": "checks",
        "name": "Payment Checks",
-       "technology": "CompletableFuture",
-       "description": "Run recipient, limit and duplicate checks together"
+       "technology": "Spring component",
+       "description": "Run recipient, limit and duplicate checks"
       },
       {
        "id": "ledger",
@@ -379,7 +379,7 @@
     {
      "from": "engines",
      "to": "checks",
-     "description": "Runs three checks in parallel with"
+     "description": "Runs three checks with"
     },
     {
      "from": "engines",
@@ -391,6 +391,11 @@
      "to": "db",
      "description": "Commits RESERVED to",
      "technology": "SQL"
+    },
+    {
+     "from": "engines",
+     "to": "client",
+     "description": "Waits for a permit from"
     },
     {
      "from": "engines",
@@ -406,7 +411,7 @@
     {
      "from": "engines",
      "to": "client",
-     "description": "Waits for a permit, then sends through"
+     "description": "Sends through"
     },
     {
      "from": "client",

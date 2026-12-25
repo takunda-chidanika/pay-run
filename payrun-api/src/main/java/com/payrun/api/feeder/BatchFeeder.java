@@ -50,7 +50,7 @@ public class BatchFeeder {
             do {
                 page = readPage(batch.id(), lastId);
                 for (Payment payment : page) {
-                    if (batch.isCancelled()) {
+                    if (batch.isStopped()) {
                         batch.end();
                         return;
                     }
