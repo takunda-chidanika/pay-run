@@ -99,3 +99,17 @@ A worker loops on a plain `boolean running`. Another thread sets it to false, th
 In the app, the stuck thread was `RUNNABLE` with 7.51 s of CPU time after 7.52 s of life, and the container used 100.7% CPU. Only a restart cleared it.
 
 Both fixes, `volatile` and interruption, stopped the worker after the same 1 s warm-up.
+
+## Lab 3: frozen transfers, 25 December 2026
+
+One thread moves $1 from A to B 100,000 times while another moves $1 from B to A. The broken version locks the source account first, so the two threads take the locks in opposite order.
+
+| Version | Runs | Finished | Time per run |
+|---|---|---|---|
+| Source account first (broken) | 10 | 0, deadlocked every time | Gave up after 5 s |
+| Lowest id first | 5 | 5 | 16 to 43 ms |
+| `tryLock` for 1 ms, then retry | 5 | 5, with 8 to 56 retries | 16 to 66 ms |
+
+The balances were exact after every fixed run. The fixed runs shared one JVM and include its warm-up, so these times do not rank the two fixes.
+
+In the app, both stuck threads were `BLOCKED` with less than 1 ms of CPU time after 5.29 s. The container used 0.16% CPU and its health check still said `UP`. `jcmd 1 Thread.print` named both threads and ended with "Found 1 deadlock."

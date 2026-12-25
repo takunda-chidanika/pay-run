@@ -18,7 +18,7 @@ Left for later on purpose: SSE, `/api/jvm`, Prometheus and Grafana (phase 3), re
 
 Phase 2 is approved and in four parts: 2a `raw-threads` and Labs 1 to 3, 2b `fixed-pool` and Labs 4 and 7, 2c `completable-future` and Lab 6, 2d `virtual` and Lab 5. Stop after each part.
 
-Now in 2a: the engine is done. Labs 1 and 2 are done. JMH benchmarks live in `payrun-api/src/test` and run with `tools/benchmark.sh`. Next: Lab 3.
+Part 2a is done: `raw-threads` and Labs 1 to 3. JMH benchmarks live in `payrun-api/src/test` and run with `tools/benchmark.sh`. Next: part 2b.
 
 Update this section after each phase.
 
