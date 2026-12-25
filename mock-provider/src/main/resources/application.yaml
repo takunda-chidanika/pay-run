@@ -1,0 +1,19 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: mock-provider
+  threads:
+    virtual:
+      # Tomcat's 200 platform threads would otherwise be a second, hidden
+      # concurrency limit on top of provider.max-concurrent.
+      enabled: true
+
+provider:
+  latency: 200ms
+  failure-rate: 0.02
+  timeout-rate: 0.005
+  timeout-delay: 5s
+  max-concurrent: 200
+  seed: 42

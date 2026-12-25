@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: payrun-api
+  datasource:
+    # reWriteBatchedInserts turns a JDBC batch into multi-row inserts, which matters for intake.
+    url: jdbc:postgresql://localhost:5433/payrun?reWriteBatchedInserts=true
+    username: payrun
+    password: payrun
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+payrun:
+  account-id: 1
+  queue-capacity: 100
+  feeder-page-size: 500
+  max-payment-amount: 5000.00
+  provider:
+    base-url: http://localhost:8081
+    connect-timeout: 1s
+    read-timeout: 2s
+    max-connections: 1000
+    max-attempts: 3
+    retry-delay: 200ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics

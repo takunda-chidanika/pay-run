@@ -1,0 +1,442 @@
+{
+ "name": "PayRun",
+ "people": [
+  {
+   "id": "officer",
+   "name": "Finance Officer",
+   "description": "Uploads payment files and watches progress"
+  },
+  {
+   "id": "dev",
+   "name": "Developer",
+   "description": "Runs the labs and studies the evidence"
+  }
+ ],
+ "systems": [
+  {
+   "id": "payrun",
+   "name": "PayRun",
+   "description": "Pays thousands of people from one file, exactly once each",
+   "containers": [
+    {
+     "id": "page",
+     "name": "Demo Page",
+     "technology": "HTML, JavaScript",
+     "description": "Engine picker, live progress, thread and heap charts"
+    },
+    {
+     "id": "api",
+     "name": "PayRun API",
+     "technology": "Java 25, Spring Boot 4",
+     "description": "Runs batches on the chosen threading engine",
+     "components": [
+      {
+       "id": "endpoints",
+       "name": "Batch Endpoints",
+       "technology": "Spring controllers",
+       "description": "Accept uploads, return status and reconciliation"
+      },
+      {
+       "id": "intake",
+       "name": "CSV Intake",
+       "technology": "Spring service",
+       "description": "Streams rows and saves them as pending"
+      },
+      {
+       "id": "feeder",
+       "name": "Batch Feeder",
+       "technology": "Bounded queue",
+       "description": "Feeds pending payments, also after a restart"
+      },
+      {
+       "id": "engines",
+       "name": "Payment Engines",
+       "technology": "5 switchable strategies",
+       "description": "Decide which threads process each payment"
+      },
+      {
+       "id": "checks",
+       "name": "Payment Checks",
+       "technology": "CompletableFuture",
+       "description": "Run recipient, limit and duplicate checks together"
+      },
+      {
+       "id": "ledger",
+       "name": "Float Ledger",
+       "technology": "Spring JDBC",
+       "description": "Reserves money and records every outcome"
+      },
+      {
+       "id": "client",
+       "name": "Provider Client",
+       "technology": "RestClient, Semaphore",
+       "description": "Limits calls in flight and handles timeouts"
+      },
+      {
+       "id": "progress",
+       "name": "Progress Stream",
+       "technology": "Server-Sent Events",
+       "description": "Reports counts, threads and heap live"
+      }
+     ]
+    },
+    {
+     "id": "db",
+     "name": "PayRun Database",
+     "technology": "PostgreSQL",
+     "shape": "database",
+     "description": "Accounts, batches, payments and ledger entries"
+    },
+    {
+     "id": "prom",
+     "name": "Prometheus",
+     "technology": "Metrics store",
+     "shape": "database",
+     "description": "Keeps thread, heap and GC history"
+    },
+    {
+     "id": "graf",
+     "name": "Grafana",
+     "technology": "Dashboards",
+     "description": "Charts each lab run"
+    }
+   ]
+  },
+  {
+   "id": "provider",
+   "name": "Mock Provider",
+   "external": true,
+   "description": "Fake mobile money API: slow, limited, sometimes fails"
+  }
+ ],
+ "relationships": [
+  {
+   "from": "officer",
+   "to": "payrun",
+   "description": "Uploads payment files to"
+  },
+  {
+   "from": "dev",
+   "to": "payrun",
+   "description": "Runs and measures labs in"
+  },
+  {
+   "from": "payrun",
+   "to": "provider",
+   "description": "Sends each payment to"
+  },
+  {
+   "from": "officer",
+   "to": "page",
+   "description": "Uploads files and watches progress in",
+   "technology": "HTTP"
+  },
+  {
+   "from": "dev",
+   "to": "api",
+   "description": "Starts labs and takes dumps from",
+   "technology": "HTTP, jcmd"
+  },
+  {
+   "from": "dev",
+   "to": "graf",
+   "description": "Compares lab runs in",
+   "technology": "HTTP"
+  },
+  {
+   "from": "page",
+   "to": "api",
+   "description": "Uploads batches and follows progress through",
+   "technology": "HTTP, SSE"
+  },
+  {
+   "from": "api",
+   "to": "db",
+   "description": "Reserves money and saves outcomes in",
+   "technology": "SQL"
+  },
+  {
+   "from": "api",
+   "to": "provider",
+   "description": "Sends each payment to",
+   "technology": "JSON over HTTP"
+  },
+  {
+   "from": "prom",
+   "to": "api",
+   "description": "Collects metrics from",
+   "technology": "HTTP"
+  },
+  {
+   "from": "graf",
+   "to": "prom",
+   "description": "Queries metrics in",
+   "technology": "PromQL"
+  },
+  {
+   "from": "page",
+   "to": "endpoints",
+   "description": "Uploads batches through",
+   "technology": "HTTP"
+  },
+  {
+   "from": "page",
+   "to": "progress",
+   "description": "Follows progress through",
+   "technology": "SSE"
+  },
+  {
+   "from": "dev",
+   "to": "endpoints",
+   "description": "Starts labs through",
+   "technology": "HTTP"
+  },
+  {
+   "from": "endpoints",
+   "to": "intake",
+   "description": "Hands the file to"
+  },
+  {
+   "from": "endpoints",
+   "to": "feeder",
+   "description": "Cancels a batch through"
+  },
+  {
+   "from": "endpoints",
+   "to": "ledger",
+   "description": "Asks for totals from"
+  },
+  {
+   "from": "intake",
+   "to": "feeder",
+   "description": "Announces the saved batch to"
+  },
+  {
+   "from": "feeder",
+   "to": "engines",
+   "description": "Starts the chosen engine in"
+  },
+  {
+   "from": "intake",
+   "to": "db",
+   "description": "Saves pending payments in",
+   "technology": "SQL"
+  },
+  {
+   "from": "feeder",
+   "to": "db",
+   "description": "Reads unfinished payments from",
+   "technology": "SQL"
+  },
+  {
+   "from": "engines",
+   "to": "feeder",
+   "description": "Take payments from"
+  },
+  {
+   "from": "engines",
+   "to": "checks",
+   "description": "Validate with"
+  },
+  {
+   "from": "engines",
+   "to": "ledger",
+   "description": "Reserve and settle through"
+  },
+  {
+   "from": "engines",
+   "to": "client",
+   "description": "Send through"
+  },
+  {
+   "from": "engines",
+   "to": "progress",
+   "description": "Report results to"
+  },
+  {
+   "from": "ledger",
+   "to": "db",
+   "description": "Updates balances in",
+   "technology": "SQL"
+  },
+  {
+   "from": "client",
+   "to": "provider",
+   "description": "Sends payments to",
+   "technology": "JSON over HTTP"
+  },
+  {
+   "from": "checks",
+   "to": "ledger",
+   "description": "Looks up past payments through"
+  }
+ ],
+ "deployments": [
+  {
+   "environment": "Local demo",
+   "nodes": [
+    {
+     "name": "Developer laptop",
+     "technology": "Windows, macOS or Linux",
+     "nodes": [
+      {
+       "name": "Web browser",
+       "technology": "Any modern browser",
+       "containers": [
+        "page"
+       ]
+      },
+      {
+       "name": "Docker Compose",
+       "technology": "Docker",
+       "nodes": [
+        {
+         "name": "payrun-api",
+         "technology": "JVM, limits set per lab",
+         "containers": [
+          "api"
+         ]
+        },
+        {
+         "name": "mock-provider",
+         "technology": "JVM, Spring Boot",
+         "systems": [
+          "provider"
+         ]
+        },
+        {
+         "name": "postgres",
+         "technology": "PostgreSQL",
+         "containers": [
+          "db"
+         ]
+        },
+        {
+         "name": "monitoring",
+         "technology": "Two containers",
+         "containers": [
+          "prom",
+          "graf"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "views": [
+  {
+   "type": "context",
+   "scope": "payrun",
+   "key": "context",
+   "description": "10,000 payments, a slow provider, and no room for error"
+  },
+  {
+   "type": "container",
+   "scope": "payrun",
+   "key": "containers",
+   "exclude": [
+    "prom",
+    "graf"
+   ],
+   "description": "What runs, and how the parts talk",
+   "glossary": [
+    "SSE: Server-Sent Events",
+    "jcmd: JDK tool for thread and heap dumps"
+   ]
+  },
+  {
+   "type": "component",
+   "scope": "api",
+   "key": "components-api",
+   "exclude": [
+    "dev"
+   ],
+   "description": "Where the threads live and where the money is protected",
+   "glossary": [
+    "SSE: Server-Sent Events"
+   ],
+   "excludeRelationships": [
+    {
+     "from": "endpoints",
+     "to": "ledger"
+    }
+   ]
+  },
+  {
+   "type": "dynamic",
+   "key": "one-payment",
+   "title": "One payment, start to finish",
+   "description": "No database transaction stays open during the slow call",
+   "steps": [
+    {
+     "from": "engines",
+     "to": "feeder",
+     "description": "Worker takes the next payment from"
+    },
+    {
+     "from": "engines",
+     "to": "checks",
+     "description": "Runs three checks in parallel with"
+    },
+    {
+     "from": "engines",
+     "to": "ledger",
+     "description": "Reserves the amount through"
+    },
+    {
+     "from": "ledger",
+     "to": "db",
+     "description": "Commits RESERVED to",
+     "technology": "SQL"
+    },
+    {
+     "from": "engines",
+     "to": "ledger",
+     "description": "Marks the payment as sent through"
+    },
+    {
+     "from": "ledger",
+     "to": "db",
+     "description": "Commits SENT to",
+     "technology": "SQL"
+    },
+    {
+     "from": "engines",
+     "to": "client",
+     "description": "Waits for a permit, then sends through"
+    },
+    {
+     "from": "client",
+     "to": "provider",
+     "description": "Pays with idempotency key",
+     "technology": "HTTP, about 200 ms"
+    },
+    {
+     "from": "engines",
+     "to": "ledger",
+     "description": "Settles: paid, failed or unknown"
+    },
+    {
+     "from": "ledger",
+     "to": "db",
+     "description": "Commits the outcome to",
+     "technology": "SQL"
+    }
+   ]
+  },
+  {
+   "type": "deployment",
+   "environment": "Local demo",
+   "key": "deployment",
+   "exclude": [
+    "dev",
+    "officer"
+   ],
+   "description": "Everything on one laptop with docker compose up",
+   "direction": "LR"
+  }
+ ]
+}
