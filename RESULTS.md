@@ -54,3 +54,34 @@ One run, same file and machine as the baseline, 200 ms latency. The provider lim
 | `raw-threads` | 50 | 44.9 s | 222.6 | 9,668 | 332 | 0 | Yes |
 
 That is 48.0 times faster with 50 times the workers. Both engines gave the same counts for every status and failure reason, and the provider's paid total was again 2,396,974.76.
+
+## Lab 1: vanishing money, 25 December 2026
+
+100 threads each deduct $1 from an in-memory $100,000, 1,000 times, with no locking. The balance should end at 0.00. Ten runs in a row, in the order they ran:
+
+| Run | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Balance left | 56,829 | 35,464 | **0** | 54,046 | 62,690 | 61,048 | 57,728 | 57,373 | 53,883 | 59,836 |
+
+`balance = balance.subtract(amount)` is a read, a calculation and a write. Two threads can read the same balance, and then the second write erases the first. Run 3 was correct by luck, so one passing run proves nothing.
+
+### The fixes
+
+`synchronized`, `ReentrantLock` and `AtomicLong` each ended at exactly 0.00 in 20 out of 20 runs (`RaceLabTest`).
+
+### Speed
+
+Millions of deductions per second on one shared float, higher is better. JMH 1.37, 2 forks, 3 measured iterations of 1 s each, on the host with OpenJDK 25.0.5.1 and no JVM flags. The error is JMH's 99.9% interval.
+
+| Version | 1 thread | 100 threads |
+|---|---|---|
+| broken | 100.9 ± 5.8 | 16.6 ± 2.9 |
+| `synchronized` | 50.2 ± 2.1 | 5.5 ± 1.3 |
+| `ReentrantLock` | 46.0 ± 16.7 | 19.9 ± 2.0 |
+| `AtomicLong` | 170.2 ± 8.0 | 24.9 ± 14.6 |
+
+- Every version is slower in total with 100 threads than with 1. Threads sharing one value do not add speed.
+- With 100 threads, `ReentrantLock` beat `synchronized` clearly. `AtomicLong` and `ReentrantLock` are too close to rank, because the error ranges overlap.
+- These are short runs on a laptop that does nothing but deduct. One real payment waits about 200 ms for the provider, so none of these differences would show in a batch.
+
+Repeat with `tools/benchmark.sh FloatBenchmark -t 100`.

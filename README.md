@@ -76,7 +76,7 @@ curl -X POST localhost:8080/api/labs/race/broken
 ## Progress
 
 - [x] **Phase 1, foundation:** both apps, schema, `sequential` engine, reconciliation
-- [ ] **Phase 2, threading:** `raw-threads` is done and Lab 1 is in progress. Next are `fixed-pool`, `completable-future`, `virtual` and Labs 2 to 7
+- [ ] **Phase 2, threading:** `raw-threads` and Lab 1 are done. Next are Labs 2 to 7, `fixed-pool`, `completable-future` and `virtual`
 - [ ] **Phase 3, observability:** metrics, Grafana, JFR
 - [ ] **Phase 4, JVM:** Labs 8 to 12
 - [ ] **Phase 5, resilience:** Labs 13 and 14, including resuming a batch after a crash
@@ -88,7 +88,7 @@ curl -X POST localhost:8080/api/labs/race/broken
 |---|---|
 | `payrun-api/` | The payment engine |
 | `mock-provider/` | A fake mobile money API that is slow, limited and sometimes fails |
-| `tools/` | The CSV generator |
+| `tools/` | The CSV generator and the benchmark script |
 | `documentation/c4/` | Architecture diagrams |
 | [`PAYRUN_PROJECT_BRIEF.md`](PAYRUN_PROJECT_BRIEF.md) | Full scope, data model, API and all 14 labs |
 

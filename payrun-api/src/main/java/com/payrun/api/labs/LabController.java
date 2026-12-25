@@ -35,8 +35,6 @@ public class LabController {
         }
         try {
             return variant.equals("broken") ? lab.broken() : lab.fixed();
-        } catch (UnsupportedOperationException e) {
-            throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, e.getMessage());
         } finally {
             oneAtATime.release();
         }

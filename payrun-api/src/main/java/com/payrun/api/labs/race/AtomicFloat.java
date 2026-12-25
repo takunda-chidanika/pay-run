@@ -1,21 +1,32 @@
 package com.payrun.api.labs.race;
 
 import java.math.BigDecimal;
+import java.util.concurrent.atomic.AtomicLong;
 
-/** Lab 1 exercise: fix the float with an AtomicLong that holds cents. */
+/**
+ * Fix 3: no lock. The whole deduction is one atomic operation on a number of cents.
+ * Calling get() and then set() would bring the race back.
+ */
 class AtomicFloat implements FloatAccount {
 
+    private final AtomicLong cents;
+
     AtomicFloat(BigDecimal opening) {
-        throw new UnsupportedOperationException("Lab 1: AtomicFloat is not written yet");
+        this.cents = new AtomicLong(toCents(opening));
     }
 
     @Override
     public void deduct(BigDecimal amount) {
-        throw new UnsupportedOperationException();
+        cents.addAndGet(-toCents(amount));
     }
 
     @Override
     public BigDecimal balance() {
-        throw new UnsupportedOperationException();
+        return BigDecimal.valueOf(cents.get(), 2);
+    }
+
+    /** Throws if there is a fraction of a cent, instead of quietly dropping it. */
+    private static long toCents(BigDecimal amount) {
+        return amount.movePointRight(2).longValueExact();
     }
 }

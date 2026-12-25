@@ -26,12 +26,18 @@ public class RaceLab implements Lab {
 
     @Override
     public Map<String, Object> broken() throws InterruptedException {
-        return report(run(new BrokenFloat(OPENING)));
+        Map<String, Object> report = report();
+        report.put("actualBalance", run(new BrokenFloat(OPENING)));
+        return report;
     }
 
     @Override
     public Map<String, Object> fixed() throws InterruptedException {
-        return report(run(new SynchronizedFloat(OPENING)));
+        Map<String, Object> report = report();
+        report.put("synchronized", run(new SynchronizedFloat(OPENING)));
+        report.put("reentrantLock", run(new LockedFloat(OPENING)));
+        report.put("atomicLong", run(new AtomicFloat(OPENING)));
+        return report;
     }
 
     /** Returns the balance after every thread has finished. */
@@ -58,12 +64,11 @@ public class RaceLab implements Lab {
         return account.balance();
     }
 
-    private static Map<String, Object> report(BigDecimal balance) {
+    private static Map<String, Object> report() {
         Map<String, Object> report = new LinkedHashMap<>();
         report.put("openingBalance", OPENING);
         report.put("deductions", THREADS * DEDUCTIONS);
         report.put("expectedBalance", new BigDecimal("0.00"));
-        report.put("actualBalance", balance);
         return report;
     }
 }
