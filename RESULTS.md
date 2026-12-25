@@ -85,3 +85,17 @@ Millions of deductions per second on one shared float, higher is better. JMH 1.3
 - These are short runs on a laptop that does nothing but deduct. One real payment waits about 200 ms for the provider, so none of these differences would show in a batch.
 
 Repeat with `tools/benchmark.sh FloatBenchmark -t 100`.
+
+## Lab 2: the worker that never stops, 25 December 2026
+
+A worker loops on a plain `boolean running`. Another thread sets it to false, then waits up to 3 s. OpenJDK 25.0.5.1, two runs of each row, both the same.
+
+| JVM mode | Asked to stop at once | Asked after 1 s |
+|---|---|---|
+| Interpreter only (`-Xint`) | Stopped | Stopped |
+| C1 compiler only (`-XX:TieredStopAtLevel=1`) | Stopped | Stopped |
+| Default, with the C2 compiler | Stopped | **Still running after 3 s** |
+
+In the app, the stuck thread was `RUNNABLE` with 7.51 s of CPU time after 7.52 s of life, and the container used 100.7% CPU. Only a restart cleared it.
+
+Both fixes, `volatile` and interruption, stopped the worker after the same 1 s warm-up.

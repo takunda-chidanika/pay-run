@@ -76,7 +76,7 @@ curl -X POST localhost:8080/api/labs/race/broken
 ## Progress
 
 - [x] **Phase 1, foundation:** both apps, schema, `sequential` engine, reconciliation
-- [ ] **Phase 2, threading:** `raw-threads` and Lab 1 are done. Next are Labs 2 to 7, `fixed-pool`, `completable-future` and `virtual`
+- [ ] **Phase 2, threading:** `raw-threads` and Labs 1 and 2 are done. Next are Labs 3 to 7, `fixed-pool`, `completable-future` and `virtual`
 - [ ] **Phase 3, observability:** metrics, Grafana, JFR
 - [ ] **Phase 4, JVM:** Labs 8 to 12
 - [ ] **Phase 5, resilience:** Labs 13 and 14, including resuming a batch after a crash
