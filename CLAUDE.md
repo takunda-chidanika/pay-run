@@ -10,7 +10,7 @@ A Spring Boot learning project: a bulk payment engine used to study threads, con
 
 ## Status
 
-Phase 1 (foundation) is built: both apps, Docker Compose, schema, CSV generator, `sequential` engine, cancel and reconciliation. Run steps and the measured baseline are in `RESULTS.md`.
+Phase 1 (foundation) is built: both apps, Docker Compose, schema, CSV generator, `sequential` engine, cancel and reconciliation. Run steps are in `README.md` and measured results in `RESULTS.md`. Keep the README progress list and results table up to date.
 
 Left for later on purpose: SSE, `/api/jvm`, Prometheus and Grafana (phase 3), resume after a restart (phase 5, Lab 14).
 

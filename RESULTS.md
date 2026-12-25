@@ -2,22 +2,7 @@
 
 Measured numbers only. Predictions are labelled as predictions.
 
-## How to run
-
-```
-java tools/GeneratePayments.java 10000          # writes data/payments-10000.csv
-docker compose up --build -d                    # API on 8080, provider on 8081, PostgreSQL on 5433
-curl -F file=@data/payments-10000.csv 'localhost:8080/api/batches?engine=sequential'
-curl localhost:8080/api/batches/1
-curl localhost:8080/api/batches/1/reconciliation
-curl localhost:8081/stats                       # what the provider really paid
-curl -X POST localhost:8080/api/batches/1/cancel
-```
-
-- Tests: `./mvnw verify` (needs Docker).
-- Change the provider for one run: `PROVIDER_LATENCY=5ms docker compose up -d`. See `compose.yaml` for the other settings.
-- Restarting the provider clears its memory of past keys and its stats. Do not restart it during a batch.
-- `docker compose down -v` deletes the database and starts again.
+To run it yourself, see [README.md](README.md).
 
 ## Machine
 
